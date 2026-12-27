@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tomato Live — Order Dispatch &amp; Live Tracking Backend</title>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --card: #171a21;
+            --border: #262b36;
+            --text: #eef1f6;
+            --muted: #98a2b3;
+            --accent: #ef4444;
+            --accent-hover: #dc2626;
+            --ok: #22c55e;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top right, #231418 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 32px 20px;
+        }
+        .container { max-width: 920px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+        h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(34, 197, 94, 0.14); color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600;
+        }
+        .dot { width: 8px; height: 8px; background: var(--ok); border-radius: 50%; }
+        .subtitle { color: var(--muted); margin: 6px 0 0; font-size: 15px; }
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+        a.btn, button.btn {
+            background: var(--accent); color: #fff; text-decoration: none;
+            border: none; border-radius: 10px; padding: 11px 18px; font-weight: 600;
+            cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;
+        }
+        a.btn:hover, button.btn:hover { background: var(--accent-hover); }
+        a.btn.secondary { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+        .card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+        }
+        .card h2 { margin: 0 0 12px; font-size: 16px; }
+        code, pre {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12.5px; background: #0c0e12; border: 1px solid var(--border); border-radius: 8px;
+        }
+        code { padding: 2px 6px; color: #fda4af; }
+        pre { padding: 12px; overflow: auto; max-height: 240px; margin: 12px 0 0; color: #d0d5dd; }
+        ul { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.8; font-size: 13.5px; }
+        input {
+            width: 100%; background: #0c0e12; color: var(--text); border: 1px solid var(--border);
+            border-radius: 8px; padding: 9px 12px; font-size: 13px; margin-bottom: 10px;
+        }
+        .tracker { margin-top: 20px; }
+        .small { font-size: 12px; color: var(--muted); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>Tomato Live API</h1>
+            <p class="subtitle">Order dispatch, high-frequency rider tracking, SSE gateway &amp; grounded AI support (Spring Boot)</p>
+        </div>
+        <div class="badge" id="healthBadge"><span class="dot"></span><span id="healthText">Checking…</span></div>
+    </header>
+
+    <div class="actions">
+        <a class="btn" href="/docs">Open Swagger Docs (/docs)</a>
+        <a class="btn secondary" href="/v3/api-docs">OpenAPI JSON</a>
+        <a class="btn secondary" href="/api/health">Health JSON</a>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Core Endpoints</h2>
+            <ul>
+                <li><code>POST /api/auth/login</code> &amp; <code>/register</code></li>
+                <li><code>POST /api/orders</code> (Idempotency-Key)</li>
+                <li><code>GET /api/orders/:id</code></li>
+                <li><code>POST /api/orders/:id/status</code></li>
+                <li><code>GET /api/orders/:id/track</code> (SSE)</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h2>Dispatch, Payments &amp; AI</h2>
+            <ul>
+                <li><code>POST /api/riders/:id/location</code></li>
+                <li><code>GET /api/riders/:id/offers</code></li>
+                <li><code>POST /api/riders/:id/offers/:offerId/accept</code></li>
+                <li><code>POST /api/payments/webhook</code> (HMAC-SHA256)</li>
+                <li><code>POST /api/support/ask</code> (Tool-grounded)</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h2>Test Harness &amp; Ops</h2>
+            <ul>
+                <li><code>POST /api/eval/actors</code></li>
+                <li><code>GET /api/ops/delays</code> (Admin)</li>
+                <li><code>GET /api/ops/metrics</code> (Admin)</li>
+                <li>Route batching + surge scoring</li>
+                <li>Per-client rate limiting (429)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card tracker">
+        <h2>Live SSE Order Tracker (Optional Quick Tester)</h2>
+        <p class="small">Paste an <code>order_id</code> and JWT token to watch live <code>snapshot</code>, <code>status</code>, <code>offer</code>, and <code>location</code> events.</p>
+        <input id="orderId" placeholder="Order ID (e.g. ord_...)" />
+        <input id="jwtToken" placeholder="JWT Bearer Token" />
+        <button class="btn" onclick="startTracking()">Connect SSE Stream</button>
+        <button class="btn secondary" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:11px 16px;border-radius:10px;cursor:pointer;" onclick="stopTracking()">Disconnect</button>
+        <pre id="events">Waiting for connection…</pre>
+    </div>
+</div>
+
+<script>
+    let source = null;
+    fetch('/api/health')
+        .then(r => r.json())
+        .then(d => { document.getElementById('healthText').textContent = 'API ' + d.status; })
+        .catch(() => { document.getElementById('healthText').textContent = 'Offline'; });
+
+    function append(label, data) {
+        const el = document.getElementById('events');
+        if (el.textContent === 'Waiting for connection…') el.textContent = '';
+        el.textContent = `[${new Date().toLocaleTimeString()}] ${label}: ${JSON.stringify(data)}\n` + el.textContent;
+    }
+
+    function startTracking() {
+        stopTracking();
+        const id = document.getElementById('orderId').value.trim();
+        const tok = document.getElementById('jwtToken').value.trim();
+        if (!id || !tok) { append('error', { message: 'Provide both order_id and token' }); return; }
+        const url = `/api/orders/${encodeURIComponent(id)}/track?token=${encodeURIComponent(tok)}`;
+        source = new EventSource(url);
+        ['snapshot', 'status', 'offer', 'location', 'heartbeat'].forEach(evt => {
+            source.addEventListener(evt, e => append(evt, JSON.parse(e.data)));
+        });
+        source.onerror = () => append('stream', { status: 'disconnected_or_error' });
+    }
+
+    function stopTracking() {
+        if (source) { source.close(); source = null; }
+    }
+</script>
+</body>
+</html>

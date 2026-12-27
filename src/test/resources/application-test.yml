@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:tomato_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=15000
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+app:
+  jwt:
+    secret: unit-test-jwt-secret-key-must-be-at-least-32-characters-long
+  payment:
+    webhook-secret: whsec_unit_test_only_not_prod
+    webhook-tolerance-seconds: 300
+  eval:
+    enabled: true
+  redis:
+    enabled: false
+  rate-limit:
+    enabled: false
+  seed:
+    demo-users: false
+  dispatch:
+    offer-timeout-seconds: 30
+    radius-km: 10.0
+    workers: 4
+  location:
+    offline-threshold-seconds: 60
+
+logging:
+  level:
+    com.tomato.live: INFO
+    org.hibernate.SQL: WARN

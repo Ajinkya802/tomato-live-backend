@@ -1,0 +1,90 @@
+server:
+  port: ${PORT:8080}
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: tomato-live
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:mem:tomato_live;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000}
+    username: ${DATABASE_USERNAME:sa}
+    password: ${DATABASE_PASSWORD:}
+    driver-class-name: ${DATABASE_DRIVER:org.h2.Driver}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /docs
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-ephemeral-jwt-secret-key-please-override-in-prod-32chars}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
+  payment:
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
+    webhook-tolerance-seconds: ${PAYMENT_WEBHOOK_TOLERANCE_SECONDS:300}
+  eval:
+    enabled: ${EVAL_ENABLED:false}
+  redis:
+    enabled: ${REDIS_ENABLED:false}
+  dispatch:
+    radius-km: ${DISPATCH_RADIUS_KM:5.0}
+    offer-timeout-seconds: ${DISPATCH_OFFER_TIMEOUT_SECONDS:30}
+    max-attempts: ${DISPATCH_MAX_ATTEMPTS:5}
+    workers: ${DISPATCH_WORKERS:4}
+    queue-capacity: ${DISPATCH_QUEUE_CAPACITY:10000}
+    batching-enabled: ${BATCHING_ENABLED:true}
+    batching-pickup-radius-km: ${BATCHING_PICKUP_RADIUS_KM:1.5}
+    batching-dropoff-radius-km: ${BATCHING_DROPOFF_RADIUS_KM:3.0}
+    avg-speed-kmh: ${DISPATCH_AVG_SPEED_KMH:22.0}
+    prep-buffer-minutes: ${DISPATCH_PREP_BUFFER_MINUTES:4}
+  location:
+    offline-threshold-seconds: ${RIDER_OFFLINE_THRESHOLD_SECONDS:60}
+    grid-cell-degrees: ${LOCATION_GRID_CELL_DEGREES:0.02}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    default-rpm: ${RATE_LIMIT_DEFAULT_RPM:300}
+    location-rpm: ${RATE_LIMIT_LOCATION_RPM:600}
+  llm:
+    api-key: ${LLM_API_KEY:}
+    base-url: ${LLM_BASE_URL:https://api.openai.com/v1}
+    model: ${LLM_MODEL:gpt-4o-mini}
+  seed:
+    demo-users: ${SEED_DEMO_USERS:true}
+
+logging:
+  level:
+    com.tomato.live: INFO
+    org.springframework.security: WARN

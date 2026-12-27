@@ -1,0 +1,13 @@
+package com.tomato.live.support;
+
+public enum DelayReason {
+    NO_DELAY,
+    AWAITING_PAYMENT,
+    RESTAURANT_PREP_DELAY,
+    RIDER_SEARCH_DELAY,
+    RIDER_TIMEOUT_REASSIGN,
+    RIDER_OFFLINE,
+    TRAFFIC_OR_ROUTE_DELAY,
+    ORDER_CANCELLED,
+    UNKNOWN_DELAY
+}
