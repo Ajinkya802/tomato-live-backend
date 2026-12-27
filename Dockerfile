@@ -1,10 +1,14 @@
 # Stage 1: Build
 FROM maven:3.9.9-eclipse-temurin-17 AS build
 WORKDIR /app
-COPY pom.xml .
-RUN mvn -q -B dependency:go-offline
+COPY maven-settings.xml pom.xml ./
 COPY src ./src
-RUN mvn -q -B package -DskipTests
+# Use GCS Maven Central mirror + reduced concurrency to avoid HTTP 429 on shared cloud builders
+RUN mvn -B -s maven-settings.xml \
+    -Dmaven.artifact.threads=2 \
+    -Daether.connector.requestTimeout=60000 \
+    -Daether.connector.http.retryHandler.count=5 \
+    package -DskipTests
 
 # Stage 2: Runtime
 FROM eclipse-temurin:17-jre-alpine
